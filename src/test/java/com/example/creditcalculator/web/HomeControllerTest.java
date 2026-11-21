@@ -1,5 +1,6 @@
 package com.example.creditcalculator.web;
 
+import com.example.creditcalculator.config.SecurityConfig;
 import com.example.creditcalculator.service.CompoundInterestService;
 import com.example.creditcalculator.service.LoanCalculatorService;
 import org.junit.jupiter.api.Test;
@@ -10,14 +11,13 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @WebMvcTest(HomeController.class)
-@Import({LoanCalculatorService.class, CompoundInterestService.class})
+@Import({LoanCalculatorService.class, CompoundInterestService.class, SecurityConfig.class})
 class HomeControllerTest {
 
     @Autowired

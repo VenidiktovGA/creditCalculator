@@ -1,5 +1,6 @@
 package com.example.creditcalculator.web;
 
+import com.example.creditcalculator.config.SecurityConfig;
 import com.example.creditcalculator.service.CompoundInterestService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -16,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @WebMvcTest(CompoundInterestController.class)
-@Import(CompoundInterestService.class)
+@Import({CompoundInterestService.class, SecurityConfig.class})
 class CompoundInterestControllerTest {
 
     @Autowired
@@ -34,6 +36,7 @@ class CompoundInterestControllerTest {
     @Test
     void calculateAddsResultToModel() throws Exception {
         mockMvc.perform(post("/compound-interest/calculate")
+                        .with(csrf())
                         .param("initialAmount", "1000")
                         .param("monthlyContribution", "100")
                         .param("annualInterestRate", "0")
@@ -55,6 +58,7 @@ class CompoundInterestControllerTest {
     @Test
     void invalidInputReturnsFormWithErrors() throws Exception {
         mockMvc.perform(post("/compound-interest/calculate")
+                        .with(csrf())
                         .param("initialAmount", "-1")
                         .param("monthlyContribution", "0")
                         .param("annualInterestRate", "101")
@@ -66,5 +70,15 @@ class CompoundInterestControllerTest {
                 .andExpect(model().attributeDoesNotExist("result"))
                 .andExpect(content().string(containsString("Начальная сумма не может быть отрицательной")))
                 .andExpect(content().string(containsString("Срок должен быть не меньше 1 года")));
+    }
+
+    @Test
+    void postWithoutCsrfIsRejected() throws Exception {
+        mockMvc.perform(post("/compound-interest/calculate")
+                        .param("initialAmount", "1000")
+                        .param("monthlyContribution", "100")
+                        .param("annualInterestRate", "0")
+                        .param("years", "1"))
+                .andExpect(status().isForbidden());
     }
 }
